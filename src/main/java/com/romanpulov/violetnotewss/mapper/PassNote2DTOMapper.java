@@ -11,6 +11,7 @@ public class PassNote2DTOMapper {
                 dto.password(),
                 dto.url(),
                 dto.info(),
+                dto.label(),
                 dto.createdDate(),
                 dto.modifiedDate()
         );
@@ -28,6 +29,7 @@ public class PassNote2DTOMapper {
                 core.getPassword(),
                 core.getUrl(),
                 core.getInfo(),
+                core.getLabel(),
                 core.getCreatedDate(),
                 core.getModifiedDate(),
                 true,

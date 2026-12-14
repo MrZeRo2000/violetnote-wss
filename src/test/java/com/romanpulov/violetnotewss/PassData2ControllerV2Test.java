@@ -1,5 +1,6 @@
 package com.romanpulov.violetnotewss;
 
+import com.romanpulov.violetnotecore.Model.LabelType;
 import com.romanpulov.violetnotewss.model.*;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -99,11 +100,11 @@ public class PassData2ControllerV2Test extends BaseControllerMockMvcTest {
         PassCategory2DTO passCategory2EmptyDTO = new PassCategory2DTO("Empty Category", new ArrayList<>());
 
         PassNote2DTO passNote2DTO1 = new PassNote2DTO("system", "user",
-                "password", "url", "info", null, null, true, null);
+                "password", "url", "info", null, null, null, true, null);
         passCategory2DTO.noteList().add(passNote2DTO1);
 
         PassNote2DTO passNote2DTO2 = new PassNote2DTO("system 2", "user 2",
-                "password 2", "url2", "info2", null, null, true,
+                "password 2", "url2", "info2", LabelType.METER,null, null, true,
                 List.of(
                         new PassDataAttributeDTO("name1", "value1"),
                         new PassDataAttributeDTO("name2", "value2")
@@ -121,14 +122,14 @@ public class PassData2ControllerV2Test extends BaseControllerMockMvcTest {
         PassCategory2DTO passCategory2EmptyDTO = new PassCategory2DTO("Another Empty Category", new ArrayList<>());
 
         PassNote2DTO passNote2DTO1 = new PassNote2DTO("system changed", "user changed",
-                "password changed", "url changed", "info changed", null, null, true,
+                "password changed", "url changed", "info changed", null, null, null, true,
                 List.of(
                         new PassDataAttributeDTO("changedName1", "changedValue1")
                 ));
         passCategory2DTO.noteList().add(passNote2DTO1);
 
         PassNote2DTO passNote2DTO2 = new PassNote2DTO("system 2 changed", "user 2 changed",
-                "password 2 changed", "url2 changed", "info2 changed", null, null, true,
+                "password 2 changed", "url2 changed", "info2 changed", null, null, null, true,
                 List.of(
                         new PassDataAttributeDTO("name1 changed", "value1 changed"),
                         new PassDataAttributeDTO("name2 changed", "value2 changed"),
@@ -209,6 +210,8 @@ public class PassData2ControllerV2Test extends BaseControllerMockMvcTest {
                             .value(passData2DTO.categoryList().getFirst().noteList().getFirst().url()))
                     .andExpect(MockMvcResultMatchers.jsonPath("$.categoryList[0].noteList[0].info")
                             .value(passData2DTO.categoryList().getFirst().noteList().getFirst().info()))
+                    .andExpect(MockMvcResultMatchers.jsonPath("$.categoryList[0].noteList[1].label")
+                            .value(passData2DTO.categoryList().getFirst().noteList().get(1).label().toString()))
                     .andExpect(MockMvcResultMatchers.jsonPath("$.noteAttr").doesNotExist())
                     .andReturn()
             );
@@ -322,7 +325,7 @@ public class PassData2ControllerV2Test extends BaseControllerMockMvcTest {
 
             // strip the attributes off the previously saved notes, reusing the same test data
             List<PassNote2DTO> noAttrNoteList = initialPassData2DTO.categoryList().getFirst().noteList().stream()
-                    .map(note -> new PassNote2DTO(note.system(), note.user(), note.password(), note.url(), note.info(),
+                    .map(note -> new PassNote2DTO(note.system(), note.user(), note.password(), note.url(), note.info(), note.label(),
                             note.createdDate(), note.modifiedDate(), note.active(), null))
                     .toList();
             PassData2DTO noAttrPassData2DTO = new PassData2DTO(Arrays.asList(
