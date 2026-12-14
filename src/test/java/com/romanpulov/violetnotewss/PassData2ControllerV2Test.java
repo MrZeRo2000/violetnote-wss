@@ -296,6 +296,77 @@ public class PassData2ControllerV2Test extends BaseControllerMockMvcTest {
         }, "PassData2ControllerV2SaveAndGetPassDataAttributes.log");
     }
 
+    private PassData2DTO withLabels(PassData2DTO source, LabelType label0, LabelType label1) {
+        List<PassNote2DTO> notes = source.categoryList().getFirst().noteList();
+        List<LabelType> labels = Arrays.asList(label0, label1);
+        List<PassNote2DTO> relabeled = new ArrayList<>();
+        for (int i = 0; i < notes.size(); i++) {
+            PassNote2DTO note = notes.get(i);
+            relabeled.add(new PassNote2DTO(note.system(), note.user(), note.password(), note.url(), note.info(), labels.get(i),
+                    note.createdDate(), note.modifiedDate(), note.active(), note.attributes()));
+        }
+        return new PassData2DTO(Arrays.asList(
+                new PassCategory2DTO(source.categoryList().getFirst().categoryName(), relabeled),
+                source.categoryList().get(1)
+        ));
+    }
+
+    @Test
+    void testSaveAndGetNoLabel() throws Exception {
+        // labels are rare: all notes without a label is the common case
+        PassData2DTO noLabelPassData2DTO = withLabels(generateTestPassData2(), null, null);
+
+        runLogged(() -> {
+            String testFileName = createAndSavePassData2File("test_save_get_no_label", noLabelPassData2DTO);
+
+            PassData2DTO retrieved = getPassData2(testFileName);
+            Assertions.assertEquals(noLabelPassData2DTO, retrieved);
+            retrieved.categoryList().getFirst().noteList()
+                    .forEach(note -> Assertions.assertNull(note.label()));
+
+            // the raw response must not contain the label key at all
+            addResult(this.mvc.perform(MockMvcRequestBuilders.post("/v2/passdata2")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .characterEncoding(StandardCharsets.UTF_8.name())
+                    .content(mapper.writeValueAsString(new PassDataGetRequest(testFileName, DATA_FILE_PASSWORD)))
+                    .accept(MediaType.APPLICATION_JSON_VALUE))
+                    .andExpect(MockMvcResultMatchers.status().isOk())
+                    .andExpect(MockMvcResultMatchers.jsonPath("$.categoryList[0].noteList[0].label").doesNotExist())
+                    .andExpect(MockMvcResultMatchers.jsonPath("$.categoryList[0].noteList[1].label").doesNotExist())
+                    .andReturn()
+            );
+
+        }, "PassData2ControllerV2SaveAndGetNoLabel.log");
+    }
+
+    @Test
+    void testChangeAndRemoveLabels() throws Exception {
+        PassData2DTO initialPassData2DTO = generateTestPassData2();
+
+        runLogged(() -> {
+            String testFileName = createAndSavePassData2File("test_change_remove_labels", initialPassData2DTO);
+
+            // note 0: no label -> QUESTION, note 1: METER -> ATTENTION
+            PassData2DTO changedPassData2DTO = withLabels(initialPassData2DTO, LabelType.QUESTION, LabelType.ATTENTION);
+            savePassData2(testFileName, changedPassData2DTO);
+
+            PassData2DTO retrieved = getPassData2(testFileName);
+            Assertions.assertEquals(changedPassData2DTO, retrieved);
+            Assertions.assertEquals(LabelType.QUESTION, retrieved.categoryList().getFirst().noteList().get(0).label());
+            Assertions.assertEquals(LabelType.ATTENTION, retrieved.categoryList().getFirst().noteList().get(1).label());
+
+            // remove labels from both notes
+            PassData2DTO unlabeledPassData2DTO = withLabels(initialPassData2DTO, null, null);
+            savePassData2(testFileName, unlabeledPassData2DTO);
+
+            retrieved = getPassData2(testFileName);
+            Assertions.assertEquals(unlabeledPassData2DTO, retrieved);
+            retrieved.categoryList().getFirst().noteList()
+                    .forEach(note -> Assertions.assertNull(note.label()));
+
+        }, "PassData2ControllerV2ChangeAndRemoveLabels.log");
+    }
+
     @Test
     void testChangeAndGetPassData2Attributes() throws Exception {
         PassData2DTO initialPassData2DTO = generateTestPassData2();
