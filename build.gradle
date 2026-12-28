@@ -22,7 +22,7 @@ processResources {
 }
 
 group = 'com.romanpulov'
-version = ''
+version = '1.9.1'
 
 description = """violetnote-wss Webapp"""
 
