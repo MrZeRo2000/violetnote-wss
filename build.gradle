@@ -22,7 +22,7 @@ processResources {
 }
 
 group = 'com.romanpulov'
-version = '1.9.1'
+version = '1.9.2'
 
 description = """violetnote-wss Webapp"""
 
@@ -46,7 +46,7 @@ dependencies {
     providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat-runtime'
 
     implementation 'com.romanpulov:jutils-core:0.5.3'
-    implementation 'com.romanpulov:violetnote-core:2.3.0'
+    implementation 'com.romanpulov:violetnote-core:2.3.1'
 
     // test
     testRuntimeOnly 'org.springframework.boot:spring-boot-starter-tomcat'
